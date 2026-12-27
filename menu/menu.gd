@@ -10,6 +10,8 @@ enum INSTRUCTION_TYPES {KEYBOARD, JOYPAD}
 @onready var grid_container_keyboard: GridContainer = %GridContainerKeyboard
 @onready var grid_container_joypad: GridContainer = %GridContainerJoypad
 
+var _fade_tween: Tween
+
 @onready var _demo_mouse_mode: int
 
 
@@ -58,14 +60,18 @@ func pause_demo() -> void:
 	_demo_mouse_mode = Input.mouse_mode
 	get_tree().paused = true
 	demo_page_root.show()
-	var tween := create_tween()
-	tween.tween_property(demo_page_root, "modulate", Color.WHITE, 0.3)
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(demo_page_root, "modulate", Color.WHITE, 0.3)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func resume_demo() -> void:
 	get_tree().paused = false
-	var tween := create_tween()
-	tween.tween_property(demo_page_root, "modulate", Color.TRANSPARENT, 0.3)
-	tween.tween_callback(demo_page_root.hide)
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(demo_page_root, "modulate", Color.TRANSPARENT, 0.3)
+	_fade_tween.tween_callback(demo_page_root.hide)
 	Input.mouse_mode = _demo_mouse_mode as Input.MouseMode
