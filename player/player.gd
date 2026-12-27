@@ -200,9 +200,8 @@ func _get_camera_oriented_input() -> Vector3:
 	input.x = -raw_input.x * sqrt(1.0 - raw_input.y * raw_input.y / 2.0)
 	input.z = -raw_input.y * sqrt(1.0 - raw_input.x * raw_input.x / 2.0)
 
-	input = _camera_controller.global_transform.basis * input
-	input.y = 0.0
-	return input
+	# Use only the camera yaw so looking up or down does not reduce movement speed.
+	return input.rotated(Vector3.UP, _camera_controller.global_rotation.y)
 
 
 func _orient_character_to_direction(direction: Vector3, delta: float) -> void:
